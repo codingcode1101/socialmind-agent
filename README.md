@@ -33,9 +33,15 @@ uv run socialmind search --contact Alice --query 周末
 uv run socialmind analyze --contact Alice --days 30
 uv run socialmind reply --contact Alice --message "周末有空一起喝咖啡吗？" --style 自然
 
-# 6. 群聊总结与交互式对话
+# 6. 群聊总结、互动分析与交互式对话
 uv run socialmind summarize --group 技术交流群
+uv run socialmind interaction --contact Alice
 uv run socialmind chat
+
+# 7. 启动本地 Web UI 工作台（仅绑定 127.0.0.1:8000）
+uv run socialmind serve
+# 或使用 Docker Compose 一键启动：
+docker compose up --build
 ```
 
 ## 文档导航

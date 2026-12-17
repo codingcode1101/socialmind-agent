@@ -2,6 +2,14 @@
 
 All notable changes to SocialMind Agent will be documented in this file.
 
+## [0.4.0] - 2026-12-17
+
+### Added (Phase 4 — Productization)
+- Embedded zero-CDN Local-First Web UI served at `/` (`src/socialmind/api/static/index.html`) with contact list, FTS5 message explorer, objective social interaction dashboard, 4-part chat analysis, 7-style AI reply assistant, contact memory manager, group summary, and interactive Agent chat.
+- Extended FastAPI REST API (`/`, `/analyze`, `/summarize`, `/contacts/{contact}/messages`, `POST /contacts/{contact}/memory`, `DELETE /contacts/{contact}`, `/tools/mcp`) and `socialmind serve` CLI command (localhost-only by default).
+- Local-First Docker deployment (`Dockerfile`, `.dockerignore`, `docker-compose.yml` with non-root user, `127.0.0.1:8000` binding, `./data:/app/data` mount, and `/health` healthcheck).
+- Upgraded GitHub Actions CI with `docker-build` and `docker compose config` validation.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added (Phase 3 — WeChat 4.x Integration & Privacy Export)

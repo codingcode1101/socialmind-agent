@@ -31,7 +31,8 @@
 - [x] 隐私脱敏导出器（`socialmind export --redact`）与微信安全接入指引（`socialmind wechat-guide`）
 - [ ] （待用户本机实测）使用真实 Windows 微信 4.x 导出样本做一次端到端本地验证（绝不提交至 Git）
 
-## Phase 4：产品化
-- [ ] Web UI（React + TypeScript）与联系人/聊天/统计仪表盘
-- [ ] 可选向量检索 / 混合检索（BM25 + Embedding）与 MCP Server 暴露
-- [ ] Docker 部署与完整 CD 流水线
+## Phase 4：产品化（已完成）
+- [x] 内嵌零外链 Local-First Web UI 工作台（联系人管理、聊天记录浏览与 FTS5 检索、社交互动仪表盘、聊天分析与 7 风格 AI 回复、长期记忆管理、群聊智能总结、交互式 Agent 对话）
+- [x] `socialmind serve` 一键本地 Web 启动与 `/tools/mcp` MCP Schema 暴露接口
+- [x] Docker + `docker-compose.yml` 本机安全部署（非 root 容器、`127.0.0.1:8000` 仅本机绑定、`./data:/app/data` 持久化、`/health` 健康检查）
+- [x] GitHub Actions CI 完整化（Ruff + Pytest + 9 维 Evals + `docker compose config` + Docker 镜像构建验证）

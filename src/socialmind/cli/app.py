@@ -568,6 +568,21 @@ def interactive_chat() -> None:
         console.print(Panel(state.final_answer, title=title, border_style="blue"))
 
 
+@app.command("serve")
+def serve_web(
+    host: str = typer.Option(
+        "127.0.0.1", "--host", help="Bind host (default localhost-only for privacy)"
+    ),
+    port: int = typer.Option(8000, "--port", "-p", help="Bind port"),
+    reload: bool = typer.Option(False, "--reload", help="Enable auto-reload for development"),
+) -> None:
+    """Start the local SocialMind Web UI and FastAPI server."""
+    import uvicorn
+
+    console.print(f"[green]Starting SocialMind Local Web UI at http://{host}:{port}[/green]")
+    uvicorn.run("socialmind.api.server:app", host=host, port=port, reload=reload)
+
+
 def main() -> None:
     app()
 

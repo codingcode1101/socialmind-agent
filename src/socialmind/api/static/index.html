@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SocialMind Agent — Local-First 社交智能工作台</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-soft: #f1f3f6;
+      --ink: #171b24;
+      --muted: #5c6576;
+      --line: #e3e7ee;
+      --accent: #1d5b4c;
+      --accent-soft: #e7f3ef;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      overflow: hidden;
+    }
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .brand {
+      padding: 20px 18px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .brand-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .contact-search {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .contact-search input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .contact-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .contact-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      transition: background 0.15s;
+    }
+    .contact-item:hover { background: var(--surface-soft); }
+    .contact-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .contact-meta { font-size: 12px; color: var(--muted); }
+    main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: none;
+    }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 15px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-value { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    input[type="text"], textarea, select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      background: #fff;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    button.secondary {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .msg-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .msg-head {
+      display: flex;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .msg-sender { font-weight: 600; color: var(--ink); }
+    .notice {
+      background: var(--warn-soft);
+      color: var(--warn);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 95px 1fr 40px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .bar-track {
+      background: var(--surface-soft);
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      background: var(--accent);
+      height: 100%;
+      border-radius: 6px;
+    }
+    .chat-box {
+      white-space: pre-wrap;
+      font-size: 13.5px;
+      line-height: 1.6;
+      background: var(--surface-soft);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    ul { margin: 6px 0 0 18px; padding: 0; font-size: 13.5px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <h1>SocialMind <span class="badge">Local-First</span></h1>
+      <div class="brand-sub" id="healthStatus">正在连接本地引擎...</div>
+    </div>
+    <div class="contact-search">
+      <input type="text" id="contactFilter" placeholder="筛选联系人或群聊..." />
+    </div>
+    <div class="contact-list" id="contactList"></div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <strong id="activeTitle">请选择左侧联系人或群聊</strong>
+        <span class="contact-meta" id="activeSubtitle" style="margin-left:10px;"></span>
+      </div>
+      <div class="contact-meta">隐私保护：仅绑定本机 · 不自动发送消息</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="messages">聊天记录</button>
+      <button class="tab-btn" data-tab="dashboard">互动仪表盘</button>
+      <button class="tab-btn" data-tab="analysis">聊天分析与回复</button>
+      <button class="tab-btn" data-tab="memory">长期记忆</button>
+      <button class="tab-btn" data-tab="group">群聊总结</button>
+      <button class="tab-btn" data-tab="agent">Agent 对话</button>
+    </div>
+
+    <section class="panel active" id="panel-messages">
+      <div class="row">
+        <input type="text" id="msgSearchInput" placeholder="输入关键词进行 SQLite FTS5 全文检索..." style="flex:1;" />
+        <button class="primary" id="btnSearchMsgs">检索</button>
+        <button class="secondary" id="btnResetMsgs">显示全部</button>
+      </div>
+      <div class="card" id="messagesContainer">暂无消息。请先通过 CLI 导入聊天记录。</div>
+    </section>
+
+    <section class="panel" id="panel-dashboard">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>按日互动频率趋势</h3>
+          <div id="dailyChart">暂无数据</div>
+        </div>
+        <div class="card">
+          <h3>客观指标明细</h3>
+          <div id="interactionDetails">暂无数据</div>
+        </div>
+      </div>
+      <div class="notice" id="interactionDisclaimer">
+        以上指标均基于客观聊天记录统计，不得直接等同于对方的好感程度或心理状态。
+      </div>
+    </section>
+
+    <section class="panel" id="panel-analysis">
+      <div class="grid-2">
+        <div class="card">
+          <h3>有据可查的聊天分析</h3>
+          <div class="row">
+            <input type="text" id="analyzeQuestion" value="总结我们最近的聊天内容、互动变化与可改进的沟通习惯。" style="flex:1;" />
+            <button class="primary" id="btnRunAnalyze">开始分析</button>
+          </div>
+          <div id="analysisResult">点击「开始分析」查看事实/观察/推测/建议四分结构。</div>
+        </div>
+        <div class="card">
+          <h3>AI 回复助手（人工确认发送）</h3>
+          <div class="row">
+            <input type="text" id="replyLatestMsg" placeholder="输入对方最新发来的消息..." style="flex:1;" />
+          </div>
+          <div class="row">
+            <select id="replyStyle">
+              <option value="自然">自然</option>
+              <option value="幽默">幽默</option>
+              <option value="简洁">简洁</option>
+              <option value="真诚">真诚</option>
+              <option value="正式">正式</option>
+              <option value="轻松">轻松</option>
+              <option value="高情商">高情商</option>
+            </select>
+            <input type="text" id="replyIntent" value="自然回应并推进对话" style="flex:1;" />
+            <button class="primary" id="btnRunReply">生成建议</button>
+          </div>
+          <div id="replyResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-memory">
+      <div class="row">
+        <button class="primary" id="btnExtractMemory">自动增量抽取记忆（自动拦截敏感隐私）</button>
+        <span class="contact-meta" id="extractStatus"></span>
+      </div>
+      <div class="card" id="memoryList">暂无长期记忆。</div>
+    </section>
+
+    <section class="panel" id="panel-group">
+      <div class="row">
+        <button class="primary" id="btnRunGroupSummary">生成当前群聊智能总结</button>
+      </div>
+      <div class="card" id="groupSummaryResult">选择左侧群聊后点击按钮生成摘要、技术资讯、通知、待办与链接。</div>
+    </section>
+
+    <section class="panel" id="panel-agent">
+      <div class="card">
+        <h3>交互式 Agent 对话</h3>
+        <div class="row">
+          <input type="text" id="agentInput" placeholder="例如：帮我总结一下最近和 Alice 的聊天 / 我有没有答应对方没完成的事？" style="flex:1;" />
+          <button class="primary" id="btnSendAgent">发送</button>
+        </div>
+        <div id="agentOutput"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let allContacts = [];
+    let activeContact = null;
+
+    function el(tag, props = {}, text = "") {
+      const node = document.createElement(tag);
+      Object.entries(props).forEach(([k, v]) => {
+        if (k === "className") node.className = v;
+        else node.setAttribute(k, v);
+      });
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    async function api(path, options = {}) {
+      const resp = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      if (!resp.ok) throw new Error(await resp.text());
+      return resp.json();
+    }
+
+    async function init() {
+      const health = await api("/health");
+      document.getElementById("healthStatus").textContent =
+        `v${health.version} · 模型: ${health.model_provider}`;
+      allContacts = await api("/contacts");
+      renderContacts(allContacts);
+      if (allContacts.length > 0) selectContact(allContacts[0]);
+    }
+
+    function renderContacts(list) {
+      const box = document.getElementById("contactList");
+      box.innerHTML = "";
+      if (!list.length) {
+        box.appendChild(el("div", { className: "contact-meta" }, "尚未导入聊天记录"));
+        return;
+      }
+      list.forEach((c) => {
+        const item = el("div", {
+          className: "contact-item" + (activeContact && activeContact.conversation_id === c.conversation_id ? " active" : ""),
+        });
+        const left = el("div");
+        left.appendChild(el("div", {}, c.display_name));
+        left.appendChild(el("div", { className: "contact-meta" }, `${c.is_group ? "群聊" : "私聊"} · ${c.platform}`));
+        item.appendChild(left);
+        item.appendChild(el("span", { className: "badge" }, `${c.message_count}`));
+        item.onclick = () => selectContact(c);
+        box.appendChild(item);
+      });
+    }
+
+    async function selectContact(c) {
+      activeContact = c;
+      document.getElementById("activeTitle").textContent = c.display_name;
+      document.getElementById("activeSubtitle").textContent =
+        `${c.is_group ? "群聊" : "联系人"} · 共 ${c.message_count} 条消息`;
+      renderContacts(allContacts);
+      await Promise.all([loadMessages(), loadDashboard(), loadMemory()]);
+    }
+
+    async function loadMessages(query = "") {
+      if (!activeContact) return;
+      const url = `/contacts/${encodeURIComponent(activeContact.display_name)}/messages?limit=100`
+        + (query ? `&query=${encodeURIComponent(query)}` : "");
+      const msgs = await api(url);
+      const box = document.getElementById("messagesContainer");
+      box.innerHTML = "";
+      if (!msgs.length) {
+        box.textContent = "未找到匹配消息。";
+        return;
+      }
+      msgs.forEach((m) => {
+        const row = el("div", { className: "msg-item" });
+        const head = el("div", { className: "msg-head" });
+        head.appendChild(el("span", { className: "msg-sender" }, m.sender_name));
+        head.appendChild(el("span", {}, m.timestamp.replace("T", " ").slice(0, 19)));
+        head.appendChild(el("span", { className: "badge" }, m.message_type));
+        row.appendChild(head);
+        row.appendChild(el("div", {}, m.content));
+        box.appendChild(row);
+      });
+    }
+
+    async function loadDashboard() {
+      if (!activeContact) return;
+      const data = await api(`/contacts/${encodeURIComponent(activeContact.display_name)}/interaction`);
+      const kpi = document.getElementById("kpiGrid");
+      kpi.innerHTML = "";
+      [
+        ["总消息数", data.total_messages],
+        ["活跃天数", data.active_days],
+        ["频率趋势", data.frequency_trend],
+        ["高频话题数", Object.keys(data.topic_counts || {}).length],
+      ].forEach(([label, val]) => {
+        const card = el("div", { className: "kpi" });
+        card.appendChild(el("div", { className: "kpi-label" }, label));
+        card.appendChild(el("div", { className: "kpi-value" }, String(val)));
+        kpi.appendChild(card);
+      });
+
+      const chart = document.getElementById("dailyChart");
+      chart.innerHTML = "";
+      const entries = Object.entries(data.daily_counts || {});
+      const peak = Math.max(1, ...entries.map(([, v]) => v));
+      entries.forEach(([day, cnt]) => {
+        const row = el("div", { className: "bar-row" });
+        row.appendChild(el("span", {}, day));
+        const track = el("div", { className: "bar-track" });
+        const fill = el("div", { className: "bar-fill" });
+        fill.style.width = `${Math.max(4, Math.round((cnt / peak) * 100))}%`;
+        track.appendChild(fill);
+        row.appendChild(track);
+        row.appendChild(el("span", {}, String(cnt)));
+        chart.appendChild(row);
+      });
+
+      const details = document.getElementById("interactionDetails");
+      details.innerHTML = "";
+      const list = el("ul");
+      list.appendChild(el("li", {}, `各方消息占比：${JSON.stringify(data.message_share_by_sender)}`));
+      list.appendChild(el("li", {}, `主动开启会话次数：${JSON.stringify(data.initiated_sessions_by_sender)}`));
+      Object.entries(data.reply_delays || {}).forEach(([s, d]) => {
+        list.appendChild(el("li", {}, `${s} 回复延迟：中位数 ${d.median_seconds}s / P90 ${d.p90_seconds}s`));
+      });
+      list.appendChild(el("li", {}, `高频关键词：${Object.keys(data.topic_counts || {}).slice(0, 6).join("、") || "无"}`));
+      details.appendChild(list);
+    }
+
+    async function loadMemory() {
+      if (!activeContact) return;
+      const items = await api(`/contacts/${encodeURIComponent(activeContact.display_name)}/memory`);
+      const box = document.getElementById("memoryList");
+      box.innerHTML = "";
+      if (!items.length) {
+        box.textContent = "暂无记录的长期记忆，可点击上方按钮从聊天记录中增量抽取。";
+        return;
+      }
+      const ul = el("ul");
+      items.forEach((m) => {
+        ul.appendChild(
+          el("li", {}, `[${m.category} | ${m.fact_type} | conf=${m.confidence}] ${m.content}`)
+        );
+      });
+      box.appendChild(ul);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      };
+    });
+
+    document.getElementById("contactFilter").oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      renderContacts(allContacts.filter((c) => c.display_name.toLowerCase().includes(q)));
+    };
+    document.getElementById("btnSearchMsgs").onclick = () =>
+      loadMessages(document.getElementById("msgSearchInput").value.trim());
+    document.getElementById("btnResetMsgs").onclick = () => {
+      document.getElementById("msgSearchInput").value = "";
+      loadMessages("");
+    };
+
+    document.getElementById("btnRunAnalyze").onclick = async () => {
+      if (!activeContact) return;
+      const res = await api("/analyze", {
+        method: "POST",
+        body: JSON.stringify({
+          contact: activeContact.display_name,
+          question: document.getElementById("analyzeQuestion").value,
+        }),
+      });
+      const box = document.getElementById("analysisResult");
+      box.innerHTML = "";
+      [
+        ["1. 客观事实", res.facts],
+        ["2. 基于数据的观察", res.observations],
+        ["3. 存在不确定性的推测", res.uncertain_inferences],
+        ["4. 可执行沟通建议", res.suggestions],
+      ].forEach(([title, arr]) => {
+        box.appendChild(el("strong", {}, title));
+        const ul = el("ul");
+        (arr || []).forEach((x) => ul.appendChild(el("li", {}, x)));
+        box.appendChild(ul);
+      });
+      box.appendChild(el("div", { className: "notice" }, res.disclaimer));
+    };
+
+    document.getElementById("btnRunReply").onclick = async () => {
+      if (!activeContact) return;
+      const res = await api("/reply", {
+        method: "POST",
+        body: JSON.stringify({
+          contact: activeContact.display_name,
+          latest_message: document.getElementById("replyLatestMsg").value || "最近怎么样？",
+          intent: document.getElementById("replyIntent").value,
+          style: document.getElementById("replyStyle").value,
+        }),
+      });
+      const box = document.getElementById("replyResult");
+      box.innerHTML = "";
+      box.appendChild(el("div", { className: "chat-box" }, `推荐回复（${res.style}）：\n${res.recommended_reply}`));
+      const ul = el("ul");
+      (res.alternatives || []).forEach((a) => ul.appendChild(el("li", {}, `备选：${a}`)));
+      ul.appendChild(el("li", {}, `思路：${res.reasoning}`));
+      box.appendChild(ul);
+      box.appendChild(el("div", { className: "notice" }, res.manual_send_notice));
+    };
+
+    document.getElementById("btnExtractMemory").onclick = async () => {
+      if (!activeContact) return;
+      const rep = await api(`/contacts/${encodeURIComponent(activeContact.display_name)}/memory/extract`, {
+        method: "POST",
+      });
+      document.getElementById("extractStatus").textContent =
+        `扫描 ${rep.scanned_messages} 条 · 新增 ${rep.extracted_count} · 去重 ${rep.deduplicated_count} · 拦截敏感 ${rep.skipped_sensitive_count}`;
+      await loadMemory();
+    };
+
+    document.getElementById("btnRunGroupSummary").onclick = async () => {
+      if (!activeContact) return;
+      const res = await api("/summarize", {
+        method: "POST",
+        body: JSON.stringify({ group: activeContact.display_name }),
+      });
+      const box = document.getElementById("groupSummaryResult");
+      box.innerHTML = "";
+      box.appendChild(el("p", {}, res.daily_summary));
+      [
+        ["技术资讯", res.tech_updates],
+        ["重要通知", res.important_notices],
+        ["待办事项", res.todos],
+        ["有价值链接", res.useful_links],
+      ].forEach(([t, arr]) => {
+        box.appendChild(el("strong", {}, t));
+        const ul = el("ul");
+        (arr && arr.length ? arr : ["无"]).forEach((x) => ul.appendChild(el("li", {}, x)));
+        box.appendChild(ul);
+      });
+    };
+
+    document.getElementById("btnSendAgent").onclick = async () => {
+      const q = document.getElementById("agentInput").value.trim();
+      if (!q) return;
+      const res = await api("/chat", {
+        method: "POST",
+        body: JSON.stringify({
+          query: q,
+          active_contact: activeContact ? activeContact.display_name : null,
+        }),
+      });
+      const out = document.getElementById("agentOutput");
+      out.innerHTML = "";
+      out.appendChild(
+        el("div", { className: "contact-meta" }, `skill=${res.matched_skill || "general"} · steps=${res.steps} · ${res.elapsed_ms}ms`)
+      );
+      out.appendChild(el("div", { className: "chat-box" }, res.answer));
+    };
+
+    init().catch((err) => {
+      document.getElementById("healthStatus").textContent = `连接失败: ${err.message}`;
+    });
+  </script>
+</body>
+</html>
