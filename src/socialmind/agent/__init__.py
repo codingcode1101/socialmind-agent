@@ -1,7 +1,13 @@
 from socialmind.agent.context_builder import ContextBuilder
 from socialmind.agent.loop import AgentLoop
 from socialmind.agent.runtime import AgentRuntime
-from socialmind.agent.state import AgentState, AgentStep, PermissionManager, TraceManager
+from socialmind.agent.state import (
+    AgentState,
+    AgentStep,
+    PermissionManager,
+    TraceManager,
+    WorkingMemorySession,
+)
 
 __all__ = [
     "AgentLoop",
@@ -11,4 +17,5 @@ __all__ = [
     "ContextBuilder",
     "PermissionManager",
     "TraceManager",
+    "WorkingMemorySession",
 ]

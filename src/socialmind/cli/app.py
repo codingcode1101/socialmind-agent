@@ -288,6 +288,96 @@ def memory_add(
     console.print(f"[green]Saved memory {saved.memory_id} for {saved.conversation_id}.[/green]")
 
 
+@memory_app.command("extract")
+def memory_extract(
+    contact: str = typer.Option(..., "--contact", "-c", help="Contact name or ID"),
+    limit: int = typer.Option(200, "--limit", "-n", help="Max recent messages to scan"),
+) -> None:
+    """Incrementally extract traceable, non-sensitive long-term memories from chat history."""
+    rt = _runtime()
+    report = rt.extract_contact_memory(contact=contact, limit=limit)
+    console.print(
+        Panel(
+            f"扫描消息数：{report.scanned_messages}\n"
+            f"新增记忆：{report.extracted_count}\n"
+            f"去重合并：{report.deduplicated_count}\n"
+            f"已拦截敏感信息：{report.skipped_sensitive_count}",
+            title=f"Memory Extraction — {report.contact}",
+            border_style="green",
+        )
+    )
+
+
+@memory_app.command("sync")
+def memory_sync(
+    contact: str = typer.Option(..., "--contact", "-c", help="Contact name or ID"),
+) -> None:
+    """Validate manual edits in data/memory/<contact>.md and sync back into SQLite."""
+    rt = _runtime()
+    summary = rt.memory_manager.sync_from_markdown(contact)
+    console.print(
+        f"[green]Synced Markdown view for {contact}: "
+        f"upserted={summary['upserted']}, removed={summary['removed']}, "
+        f"skipped_invalid={summary['skipped_invalid']}.[/green]"
+    )
+
+
+@memory_app.command("delete")
+def memory_delete(
+    contact: str = typer.Option(..., "--contact", "-c", help="Contact name or ID"),
+    memory_id: str = typer.Option(..., "--id", help="Memory ID to delete"),
+) -> None:
+    """Delete a single memory item by memory_id."""
+    rt = _runtime()
+    if rt.memory_manager.delete_memory(contact, memory_id):
+        console.print(f"[green]Deleted memory {memory_id}.[/green]")
+    else:
+        console.print(f"[yellow]Memory not found: {memory_id}[/yellow]")
+
+
+@app.command("interaction")
+def interaction_report(
+    contact: str = typer.Option(..., "--contact", "-c", help="Contact or group name/ID"),
+    export: Path | None = typer.Option(
+        None, "--export", "-o", help="Optional Markdown export path"
+    ),
+) -> None:
+    """Run deep objective social interaction analytics with trend chart."""
+    rt = _runtime()
+    report = rt.analyze_interaction(contact=contact)
+    if report.total_messages == 0:
+        console.print(f"[yellow]No messages found for '{contact}'.[/yellow]")
+        return
+    body = (
+        f"总消息数：{report.total_messages} | 活跃天数：{report.active_days} | 频率趋势：{report.frequency_trend}\n"
+        f"各方占比：{report.message_share_by_sender}\n"
+        f"主动开启会话：{report.initiated_sessions_by_sender}\n"
+        f"高频话题：{list(report.topic_counts.keys())[:6]}\n\n"
+        f"[bold]按日互动趋势：[/bold]\n{report.render_ascii_chart()}\n\n"
+        f"[dim]{report.disclaimer}[/dim]"
+    )
+    console.print(
+        Panel(body, title=f"Interaction Analysis — {report.contact}", border_style="blue")
+    )
+    if export is not None:
+        export.parent.mkdir(parents=True, exist_ok=True)
+        export.write_text(report.render_markdown(), encoding="utf-8")
+        console.print(f"[green]Exported Markdown report to {export}[/green]")
+
+
+@app.command("skills")
+def list_skills() -> None:
+    """List all discovered model-agnostic SKILL.md modules."""
+    rt = _runtime()
+    table = Table(title="Registered Skills")
+    table.add_column("Name", style="bold cyan")
+    table.add_column("Description")
+    table.add_column("Path", style="dim")
+    for s in rt.skills.list_skills():
+        table.add_row(s.name, s.description, str(s.path))
+    console.print(table)
+
+
 @app.command("summarize")
 def summarize_group(
     group: str = typer.Option(..., "--group", "-g", help="Group chat name or ID"),
@@ -338,20 +428,22 @@ def delete_contact(
 
 @app.command("chat")
 def interactive_chat() -> None:
-    """Start an interactive multi-turn SocialMind Agent session."""
+    """Start an interactive multi-turn SocialMind Agent session with working memory."""
     rt = _runtime()
+    session = rt.create_session()
     console.print(
         Panel(
             "欢迎使用 SocialMind 交互式助手（输入 exit / quit 退出）。\n"
+            "快捷命令：/contact <名称> 切换联系人 | /extract 抽取当前联系人记忆 | /trace 查看上轮轨迹\n"
             "示例：'帮我总结一下最近和 Alice 的聊天。' -> '那我接下来应该怎么回复？'",
-            title="SocialMind Interactive Agent",
+            title="SocialMind Interactive Agent (Phase 2)",
             border_style="green",
         )
     )
-    active_contact: str | None = None
     while True:
         try:
-            user_input = console.input("[bold cyan]User>[/bold cyan] ").strip()
+            prompt_tag = f"User({session.active_contact})>" if session.active_contact else "User>"
+            user_input = console.input(f"[bold cyan]{prompt_tag}[/bold cyan] ").strip()
         except (EOFError, KeyboardInterrupt):
             console.print("\nBye.")
             break
@@ -360,12 +452,42 @@ def interactive_chat() -> None:
         if user_input.lower() in {"exit", "quit", "q"}:
             console.print("Bye.")
             break
-        state = rt.chat(user_input, active_contact=active_contact)
-        if state.active_contact:
-            active_contact = state.active_contact
-        console.print(
-            Panel(state.final_answer, title=f"Agent ({state.status})", border_style="blue")
-        )
+        if user_input.startswith("/contact "):
+            session.active_contact = user_input[len("/contact ") :].strip() or None
+            console.print(f"[green]Active contact switched to: {session.active_contact}[/green]")
+            continue
+        if user_input == "/extract":
+            if not session.active_contact:
+                console.print("[yellow]请先用 /contact <名称> 指定联系人。[/yellow]")
+                continue
+            rep = rt.extract_contact_memory(session.active_contact)
+            console.print(
+                f"[green]已为 {rep.contact} 抽取 {rep.extracted_count} 条新记忆"
+                f"（去重 {rep.deduplicated_count}，拦截敏感 {rep.skipped_sensitive_count}）。[/green]"
+            )
+            continue
+        if user_input == "/trace":
+            st = session.last_state
+            if not st:
+                console.print("[yellow]暂无历史运行轨迹。[/yellow]")
+                continue
+            steps_txt = "\n".join(
+                f"- step {s.step_index}: thought={s.thought}, tool={s.tool_name}, err={s.error}"
+                for s in st.steps
+            )
+            console.print(
+                Panel(
+                    f"run_id={st.run_id} | status={st.status} | skill={st.matched_skill}\n"
+                    f"tokens={st.total_tokens} | elapsed={st.elapsed_ms:.1f}ms\n{steps_txt}",
+                    title="Last Execution Trace",
+                    border_style="dim",
+                )
+            )
+            continue
+
+        state = rt.chat(user_input, session=session)
+        title = f"Agent ({state.status} | skill={state.matched_skill or 'general'})"
+        console.print(Panel(state.final_answer, title=title, border_style="blue"))
 
 
 def main() -> None:

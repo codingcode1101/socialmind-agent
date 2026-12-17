@@ -31,6 +31,32 @@ def create_app(runtime: AgentRuntime | None = None) -> FastAPI:
     def list_contacts() -> list[dict]:
         return [c.model_dump(mode="json") for c in rt.retriever.list_contacts()]
 
+    @app.get("/skills")
+    def list_skills() -> list[dict]:
+        return [
+            {"name": s.name, "description": s.description, "path": str(s.path)}
+            for s in rt.skills.list_skills()
+        ]
+
+    @app.get("/contacts/{contact}/interaction")
+    def contact_interaction(contact: str) -> dict:
+        return rt.analyze_interaction(contact).model_dump(mode="json")
+
+    @app.get("/contacts/{contact}/memory")
+    def get_contact_memory(contact: str) -> list[dict]:
+        return [m.model_dump(mode="json") for m in rt.memory_manager.get_contact_memories(contact)]
+
+    @app.post("/contacts/{contact}/memory/extract")
+    def extract_contact_memory(contact: str) -> dict:
+        rep = rt.extract_contact_memory(contact)
+        return {
+            "contact": rep.contact,
+            "scanned_messages": rep.scanned_messages,
+            "extracted_count": rep.extracted_count,
+            "deduplicated_count": rep.deduplicated_count,
+            "skipped_sensitive_count": rep.skipped_sensitive_count,
+        }
+
     @app.get("/messages/search")
     def search_messages(
         contact: str | None = None, query: str | None = None, limit: int = 20

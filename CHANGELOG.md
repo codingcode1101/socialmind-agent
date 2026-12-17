@@ -2,6 +2,16 @@
 
 All notable changes to SocialMind Agent will be documented in this file.
 
+## [0.2.0] - 2026-12-17
+
+### Added (Phase 2 — Agent Enhancement)
+- Incremental contact memory extractor (`MemoryExtractor`) with provenance (`source_message_ids`), deduplication, and strict PII blocking so sensitive personal data is never persisted.
+- Validated Markdown-to-SQLite memory reconciliation (`memory sync`) keeping SQLite as Single Source of Truth while supporting safe manual Markdown edits.
+- Deep social interaction analytics (`InteractionAnalyzer`) computing message shares, session initiations, reply delay distributions (min/median/P90/max), length distributions, frequency trends, ASCII charts, and Markdown report export.
+- Enhanced `AgentLoop` with intent-based `SkillRegistry` auto-routing, `WorkingMemorySession` multi-turn context, wall-clock timeout guard, and Human-in-the-loop write-tool approval hook.
+- Upgraded interactive `socialmind chat` with `/contact`, `/extract`, and `/trace` commands, plus `socialmind memory extract|sync|delete`, `socialmind interaction`, `socialmind skills`, and matching FastAPI endpoints.
+- Structured 9-dimension offline Agent Evals suite (`evals/cases.json` + `socialmind.evaluation.runner`).
+
 ## [0.1.0] - 2026-12-17
 
 ### Added (Phase 0 & Phase 1)

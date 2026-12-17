@@ -17,12 +17,12 @@
 - [x] Typer + Rich CLI 与 FastAPI 基础接口
 - [x] 虚构示例数据集、单元测试、集成测试与离线基线评估
 
-## Phase 2：Agent 能力增强（下一阶段）
-- [ ] 深化 ReAct 多步工具规划与复杂自然语言多轮对话记忆
-- [ ] 完善联系人长期记忆自动增量抽取、冲突消解与 Markdown 双向校验同步
-- [ ] 完善社交互动分析指标（主动开聊率、回复延迟分位数、话题趋势图导出）
-- [ ] 扩充 Agent Evals 黄金测试集（引用准确率、幻觉率、Prompt Injection 红队测试）
-- [ ] 丰富 8 个核心 `SKILL.md` 的细粒度评估用例
+## Phase 2：Agent 能力增强（已完成）
+- [x] 深化 ReAct / Function Calling 多步工具规划、超时/预算控制、HITL 写操作审批钩子与多轮 `WorkingMemorySession`
+- [x] SkillRegistry 按用户意图自动匹配并注入 `SKILL.md`
+- [x] 联系人长期记忆自动增量抽取（`MemoryExtractor`）、敏感信息零入库防护与 Markdown 人工编辑校验同步（`memory sync`）
+- [x] 深化社交互动分析（回复延迟中位数/P90、消息长度分布、频率趋势、ASCII 趋势图与 Markdown 报告导出）
+- [x] 扩充 Agent Evals 黄金数据集（`evals/cases.json`）与 9 维度回归评测框架（`socialmind.evaluation.runner`）
 
 ## Phase 3：实际微信 4.x 数据接入
 - [ ] 在 Windows 本机验证 `mofan6/Moect` 与 `zhuzhangxue/wechat-chat-export` 导出 JSONL/JSON 的实际字段映射
