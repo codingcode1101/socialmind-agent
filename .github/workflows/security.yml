@@ -1,0 +1,32 @@
+name: Security & Privacy Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+
+      - name: Verify no database or private data committed
+        run: |
+          if git ls-files | grep -E '\.(db|sqlite|sqlite3|env|key|pem)$'; then
+            echo "ERROR: Private database, env, or key file tracked in git!"
+            exit 1
+          fi
+          if git ls-files data/raw/ data/processed/ data/memory/ | grep -v '\.gitkeep$'; then
+            echo "ERROR: Private user data files tracked in git!"
+            exit 1
+          fi
+          echo "Privacy guard passed."
