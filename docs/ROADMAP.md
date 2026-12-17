@@ -24,10 +24,12 @@
 - [x] 深化社交互动分析（回复延迟中位数/P90、消息长度分布、频率趋势、ASCII 趋势图与 Markdown 报告导出）
 - [x] 扩充 Agent Evals 黄金数据集（`evals/cases.json`）与 9 维度回归评测框架（`socialmind.evaluation.runner`）
 
-## Phase 3：实际微信 4.x 数据接入
-- [ ] 在 Windows 本机验证 `mofan6/Moect` 与 `zhuzhangxue/wechat-chat-export` 导出 JSONL/JSON 的实际字段映射
-- [ ] 完善 `WeChatAdapter` 对图片、引用回复、撤回/系统消息、语音转写文本的解析
-- [ ] 增量导入去重与大体积聊天库性能压测
+## Phase 3：实际微信 4.x 数据接入（核心适配已完成）
+- [x] 深度适配 `mofan6/Moect`、`hicccc77/WeFlow`、`zhuzhangxue/wechat-chat-export` 导出格式自动识别与字段映射
+- [x] 完善 `WeChatAdapter` 对图片（OCR/sidecar）、引用回复、撤回/系统消息、语音转写文本、链接与文件的解析
+- [x] Windows UTF-8 BOM / CRLF 兼容、目录级增量同步（`import-dir`）与 500 条批量幂等去重测试
+- [x] 隐私脱敏导出器（`socialmind export --redact`）与微信安全接入指引（`socialmind wechat-guide`）
+- [ ] （待用户本机实测）使用真实 Windows 微信 4.x 导出样本做一次端到端本地验证（绝不提交至 Git）
 
 ## Phase 4：产品化
 - [ ] Web UI（React + TypeScript）与联系人/聊天/统计仪表盘
