@@ -10,6 +10,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from socialmind.agent.runtime import AgentRuntime
+from socialmind.privacy.exporter import PrivacyExporter
 from socialmind.schemas.analysis import ReplyRequest, ReplyStyle
 from socialmind.schemas.message import normalize_timestamp
 
@@ -66,6 +67,83 @@ def import_chat(
         console.print("[yellow]Error samples (first 5):[/yellow]")
         for err in report.errors[:5]:
             console.print(f"  Line {err.line_number}: {err.reason} | {err.raw_snippet}")
+
+
+@app.command("import-dir")
+def import_directory(
+    directory: Path = typer.Argument(
+        ..., help="Directory of exported chat files (e.g. Moect/WeFlow output)"
+    ),
+    platform: str = typer.Option("wechat", "--platform", "-p", help="Source platform"),
+    recursive: bool = typer.Option(True, "--recursive/--no-recursive", help="Scan subdirectories"),
+    start: str | None = typer.Option(None, "--start", help="Filter messages from ISO timestamp"),
+    end: str | None = typer.Option(None, "--end", help="Filter messages up to ISO timestamp"),
+) -> None:
+    """Incrementally import an entire folder of chat export files with deduplication."""
+    rt = _runtime()
+    batch = rt.importer.import_directory(
+        directory,
+        platform=platform,
+        recursive=recursive,
+        start_time=start,
+        end_time=end,
+    )
+    table = Table(title="Batch Directory Import Summary")
+    table.add_column("Metric", style="cyan")
+    table.add_column("Value", style="green")
+    table.add_row("Directory", batch.directory)
+    table.add_row("Files Scanned", str(batch.files_scanned))
+    table.add_row("Files Succeeded", str(batch.files_succeeded))
+    table.add_row("Files Failed", str(batch.files_failed))
+    table.add_row("Imported (New)", str(batch.imported_count))
+    table.add_row("Duplicates Skipped", str(batch.duplicate_count))
+    table.add_row("Row Errors", str(batch.error_count))
+    table.add_row("Conversations", ", ".join(batch.conversations_affected) or "-")
+    console.print(table)
+
+
+@app.command("export")
+def export_contact(
+    contact: str = typer.Option(..., "--contact", "-c", help="Contact or group name/ID"),
+    output: Path = typer.Option(..., "--output", "-o", help="Output .jsonl or .md path"),
+    redact: bool = typer.Option(
+        True, "--redact/--no-redact", help="Apply PII redaction (default on)"
+    ),
+    limit: int = typer.Option(5000, "--limit", "-n", help="Max messages to export"),
+) -> None:
+    """Export a contact's chat history to JSONL or Markdown with default-on PII redaction."""
+    rt = _runtime()
+    msgs = rt.retriever.search(contact=contact, limit=limit)
+    if not msgs:
+        console.print(f"[yellow]No messages found for '{contact}'.[/yellow]")
+        raise typer.Exit(code=1)
+    exporter = PrivacyExporter()
+    rep = exporter.export_messages(
+        contact=contact, messages=msgs, output_path=output, redact=redact
+    )
+    console.print(
+        f"[green]Exported {rep.exported_messages} messages ({rep.file_format}) to {rep.output_path} "
+        f"(redacted={rep.redacted_enabled}, masked_items={rep.redacted_items_total}).[/green]"
+    )
+
+
+@app.command("wechat-guide")
+def wechat_guide() -> None:
+    """Show step-by-step guide for safely importing Windows WeChat 4.x exports."""
+    guide = (
+        "1. 推荐外部开源导出工具（仅在本地运行，SocialMind 不内嵌解密器）：\n"
+        "   - 首选：Moect (mofan6/Moect) — 深度支持 Windows 微信 4.x，推荐导出 JSONL 格式\n"
+        "   - 备选：WeFlow (hicccc77/WeFlow) 或 wechat-chat-export (zhuzhangxue/wechat-chat-export)\n\n"
+        "2. 导出路径建议：\n"
+        "   - 将导出文件放入 ./data/raw/wechat/（已在 .gitignore 中自动忽略，绝不会提交到 Git）\n"
+        "   - 如导出工具生成了 keys.json 或明文数据库，请勿放在仓库内或任何同步盘\n\n"
+        "3. 增量导入命令：\n"
+        "   - 单文件：uv run socialmind import ./data/raw/wechat/alice.jsonl --platform wechat\n"
+        "   - 整目录增量同步：uv run socialmind import-dir ./data/raw/wechat --platform wechat\n\n"
+        "4. 支持的微信消息类型：\n"
+        "   - 文本、图片（含 OCR/sidecar 文本）、语音（含转写文本）、视频、链接/小程序、文件、引用回复、系统/撤回消息"
+    )
+    console.print(Panel(guide, title="Windows WeChat 4.x Safe Import Guide", border_style="green"))
 
 
 @app.command("contacts")

@@ -74,7 +74,7 @@ def parse_chat_file(
     errors: list[ImportErrorRecord] = []
 
     if file_format == "jsonl":
-        with path.open("r", encoding="utf-8") as fh:
+        with path.open("r", encoding="utf-8-sig") as fh:
             for line_no, line in enumerate(fh, start=1):
                 stripped = line.strip()
                 if not stripped:
@@ -102,7 +102,7 @@ def parse_chat_file(
                     )
 
     elif file_format == "json":
-        raw_text = path.read_text(encoding="utf-8")
+        raw_text = path.read_text(encoding="utf-8-sig")
         data = json.loads(raw_text)
         records: list[Any]
         if isinstance(data, list):
@@ -175,7 +175,7 @@ def parse_chat_file(
                     )
 
     elif file_format in {"txt", "markdown"}:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
         current_cname = default_cname
         for line_no, raw_line in enumerate(lines, start=1):
             stripped = raw_line.strip()

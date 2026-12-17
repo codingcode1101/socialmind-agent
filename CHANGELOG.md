@@ -2,6 +2,15 @@
 
 All notable changes to SocialMind Agent will be documented in this file.
 
+## [0.3.0] - 2026-12-17
+
+### Added (Phase 3 — WeChat 4.x Integration & Privacy Export)
+- Enhanced `WeChatAdapter` with automatic exporter format detection (`Moect`, `WeFlow`, `wechat-chat-export`) and rich message type normalization (text, image+OCR, voice+transcript, video, link/mini-program, file, quote/reply, system/revoked).
+- Pluggable `MediaProcessor` interface with `SidecarMediaProcessor` for local sidecar `.txt` voice transcripts and image descriptions.
+- Directory-level incremental batch import (`ChatImporter.import_directory` & `socialmind import-dir`) plus full Windows UTF-8 BOM / CRLF compatibility across all 5 file parsers.
+- Privacy-safe exporter (`PrivacyExporter` & `socialmind export`) with default-on PII redaction, and `socialmind wechat-guide` CLI command.
+- Synthetic Windows WeChat 4.x exporter fixtures (`examples/wechat_moect_sample.jsonl`, `examples/wechat_weflow_sample.json`) and Phase 3 test suite.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added (Phase 2 — Agent Enhancement)

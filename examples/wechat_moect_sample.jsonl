@@ -1,0 +1,7 @@
+{"msg_svr_id": "moect_001", "talker": "wxid_alice_demo", "talker_name": "Alice", "is_sender": 0, "nickname": "Alice", "CreateTime": 1765785600, "type": 1, "StrContent": "周六下午两点在市中心手冲店见吧"}
+{"msg_svr_id": "moect_002", "talker": "wxid_alice_demo", "talker_name": "Alice", "is_sender": 1, "nickname": "Me", "CreateTime": 1765785900, "type": 34, "voice_text": "没问题，我提前十分钟到店里占位置", "voice_duration": 6}
+{"msg_svr_id": "moect_003", "talker": "wxid_alice_demo", "talker_name": "Alice", "is_sender": 0, "nickname": "Alice", "CreateTime": 1765786200, "type": 3, "media_path": "media/menu_01.jpg", "ocr_text": "埃塞俄比亚耶加雪菲手冲 38元"}
+{"msg_svr_id": "moect_004", "talker": "wxid_alice_demo", "talker_name": "Alice", "is_sender": 1, "nickname": "Me", "CreateTime": 1765786500, "type": 49, "StrContent": "这家豆子口碑不错", "refer_msg": {"id": "moect_003", "content": "埃塞俄比亚耶加雪菲手冲"}}
+{"msg_svr_id": "moect_005", "talker": "wxid_alice_demo", "talker_name": "Alice", "is_sender": 0, "nickname": "Alice", "CreateTime": 1765786800, "type": 49, "title": "手冲咖啡路线攻略", "url": "https://example.org/coffee-map"}
+{"msg_svr_id": "moect_006", "talker": "wxid_alice_demo", "talker_name": "Alice", "is_sender": 1, "nickname": "Me", "CreateTime": 1765787100, "type": 49, "file_name": "读书笔记_DDIA.pdf", "file_path": "files/ddia.pdf"}
+{"msg_svr_id": "moect_007", "talker": "wxid_alice_demo", "talker_name": "Alice", "is_sender": 0, "nickname": "Alice", "CreateTime": 1765787400, "type": 10000, "StrContent": "Alice 撤回了一条消息"}

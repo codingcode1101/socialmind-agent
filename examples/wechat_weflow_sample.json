@@ -1,0 +1,33 @@
+{
+  "sessionId": "group_ai_demo@chatroom",
+  "sessionName": "AI工程实践群",
+  "messages": [
+    {
+      "id": "wf_001",
+      "sessionId": "group_ai_demo@chatroom",
+      "sessionName": "AI工程实践群",
+      "isGroup": true,
+      "senderName": "David",
+      "senderId": "wxid_david",
+      "timestamp": "2026-12-16T11:00:00+08:00",
+      "type": "text",
+      "content": "大家有用过 Windows 微信 4.x 的本地导出工具吗？"
+    },
+    {
+      "id": "wf_002",
+      "sessionId": "group_ai_demo@chatroom",
+      "sessionName": "AI工程实践群",
+      "isGroup": true,
+      "isSelf": true,
+      "senderName": "Me",
+      "senderId": "wxid_me",
+      "timestamp": "2026-12-16T11:02:00+08:00",
+      "type": "quote",
+      "content": "推荐直接导成 JSONL 再做本地 FTS5 检索",
+      "quotedMessage": {
+        "id": "wf_001",
+        "content": "大家有用过 Windows 微信 4.x 的本地导出工具吗？"
+      }
+    }
+  ]
+}
